@@ -1,0 +1,9 @@
+# Optional extras. Longbox starts and works without them; each one only
+# switches on an extra file format.
+
+# .cbr (RAR) comics. Also needs a RAR tool on PATH that rarfile can find
+# (unrar, unar, bsdtar or 7-Zip). On Windows: UnRAR.exe from rarlab.com.
+rarfile>=4.1
+
+# .pdf comics and magazines.
+pymupdf>=1.24

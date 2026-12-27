@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Longbox workflow</title>
+  <desc id="d">A library folder is read by Longbox, which keeps its own database and cover cache, and serves a web reader and an OPDS feed.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8b95a5"/>
+    </marker>
+  </defs>
+  <rect width="900" height="300" rx="14" fill="#0f1319"/>
+  <g font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="30" y="90" width="200" height="120" rx="12" fill="#1a212b" stroke="#2c3643" stroke-width="1.5"/>
+      <text x="130" y="125" font-size="17" font-weight="700" fill="#e7ebf0">Your library</text>
+      <text x="130" y="152" font-size="13" fill="#9aa5b4">Comics/Series/Issue.cbz</text>
+      <text x="130" y="172" font-size="13" fill="#9aa5b4">Magazines/Title/Title 2024-01.cbz</text>
+      <text x="130" y="196" font-size="12" font-weight="700" fill="#6fd08c">READ ONLY</text>
+    </g>
+    <path d="M232 150H322" stroke="#8b95a5" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="277" y="140" font-size="12" fill="#9aa5b4">scan</text>
+    <g>
+      <rect x="325" y="70" width="250" height="160" rx="12" fill="#1a212b" stroke="#f0a73a" stroke-width="2"/>
+      <text x="450" y="105" font-size="20" font-weight="800" fill="#f0a73a" letter-spacing="2">LONGBOX</text>
+      <text x="450" y="132" font-size="13" fill="#c9d1db">one Python file (Flask)</text>
+      <text x="450" y="156" font-size="13" fill="#c9d1db">index  ·  covers  ·  progress</text>
+      <text x="450" y="180" font-size="13" fill="#c9d1db">pages read straight from archives</text>
+      <text x="450" y="210" font-size="12" fill="#9aa5b4">no login: keep it on your own network</text>
+    </g>
+    <path d="M450 232V262" stroke="#8b95a5" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <g>
+      <rect x="350" y="264" width="200" height="30" rx="8" fill="#141a22" stroke="#2c3643"/>
+      <text x="450" y="284" font-size="12" fill="#c9d1db">data folder: longbox.db + covers/</text>
+    </g>
+    <path d="M577 120H667" stroke="#8b95a5" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M577 180H667" stroke="#8b95a5" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <g>
+      <rect x="670" y="80" width="200" height="66" rx="12" fill="#1a212b" stroke="#2c3643" stroke-width="1.5"/>
+      <text x="770" y="108" font-size="16" font-weight="700" fill="#e7ebf0">Web reader</text>
+      <text x="770" y="128" font-size="12" fill="#9aa5b4">browser: grid, spreads, manga</text>
+    </g>
+    <g>
+      <rect x="670" y="154" width="200" height="66" rx="12" fill="#1a212b" stroke="#2c3643" stroke-width="1.5"/>
+      <text x="770" y="182" font-size="16" font-weight="700" fill="#e7ebf0">OPDS feed</text>
+      <text x="770" y="202" font-size="12" fill="#9aa5b4">/opds for Mihon, KOReader, Panels</text>
+    </g>
+    <text x="450" y="40" font-size="15" fill="#9aa5b4">Folder of comics and magazines  →  your browser or reading app</text>
+  </g>
+</svg>

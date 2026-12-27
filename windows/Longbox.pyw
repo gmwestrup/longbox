@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-LONGBOX v2 — a self-hosted comic & magazine server
-===================================================
-v2: OPDS catalog for reading apps (Mihon/Tachiyomi, KOReader, Panels,
-Chunky…), two-page spread + right-to-left manga modes remembered per
-series, Up Next shelf, missing-issue detection, library sort/filter,
-background cover pre-generation, page-cache correctness fix.
+LONGBOX — a self-hosted comic & magazine server
+================================================
+Highlights since v1: OPDS catalog for reading apps (Mihon/Tachiyomi,
+KOReader, Panels, Chunky…), two-page spread + right-to-left manga modes
+remembered per series, Up Next shelf, missing-issue detection, library
+sort/filter, background cover pre-generation, page-cache correctness fix.
 
 A lean, single-user replacement for Komga: point it at a library laid out
-as  Section/Series/Issue.cbz  (exactly what the Comic & Magazine Organizer
-produces), and it gives you:
+as  Section/Series/Issue.cbz  (for example Comics/Saga/Saga #001 (2012).cbz
+and Magazines/WIRED/WIRED 2024-01.cbz), and it gives you:
 
   * a cover-grid library with Comics / Magazines sections
   * per-series shelves with read/unread state
@@ -33,6 +33,10 @@ from functools import lru_cache
 
 from flask import Flask, request, jsonify, Response, send_file, abort
 from PIL import Image
+
+# Single source of truth for the app version. tools/bump_version.py rewrites
+# this line (and the VERSION file); keep it exactly in this form.
+__version__ = "2.0.0"
 
 # ----------------------------------------------------------------------------
 # Environment & optional deps
@@ -379,6 +383,7 @@ def api_state():
     total = con.execute("SELECT COUNT(*) c FROM books").fetchone()["c"]
     con.close()
     return jsonify(configured=bool(CFG["library"]), library=CFG["library"],
+                   version=__version__,
                    docker=IS_DOCKER, scanning=SCAN["running"],
                    scan_done=SCAN["done"], scan_total=SCAN["total"],
                    books=total, rar=bool(rarfile) and HAVE_RAR, pdf=HAVE_PDF)
@@ -1046,7 +1051,7 @@ function viewSetup(){
     <p>Choose the folder that contains your <b>Comics</b> and <b>Magazines</b>
     folders (the output of the Comic &amp; Magazine Organizer works perfectly).
     Longbox only ever reads it.</p>
-    <div class="frow"><input type="text" id="libpath" placeholder="D:\\Komga\\Library">
+    <div class="frow"><input type="text" id="libpath" placeholder="C:\\path\\to\\library">
       <button class="browse" id="libbrowse">Browse</button></div>
     <button class="btn" id="libsave">Save &amp; scan</button></div>`;
   $('libsave').onclick=async ()=>{
@@ -1229,7 +1234,7 @@ def main():
     init_db()
     url = f"http://127.0.0.1:{PORT}"
     print("=" * 60)
-    print("  LONGBOX v2 — self-hosted comic & magazine server")
+    print(f"  LONGBOX v{__version__} — self-hosted comic & magazine server")
     print(f"  OPDS catalog for reading apps: http://<this-host>:{PORT}/opds")
     print(f"  Open {url}" + ("" if IS_DOCKER else " (opening browser…)"))
     print(f"  Data folder: {DATA_DIR}")

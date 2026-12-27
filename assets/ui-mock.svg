@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="t d">
+  <title id="t">Longbox interface mock</title>
+  <desc id="d">A mock of the Longbox home screen: top bar with search, a Continue Reading shelf, an Up Next shelf and a grid of series covers.</desc>
+  <rect width="900" height="520" rx="14" fill="#0f1319"/>
+  <g font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect width="900" height="52" rx="14" fill="#161c24"/>
+    <rect y="30" width="900" height="22" fill="#161c24"/>
+    <text x="24" y="33" font-size="18" font-weight="800" fill="#f0a73a" letter-spacing="2">LONGBOX</text>
+    <text x="150" y="33" font-size="13" fill="#e7ebf0">Library</text>
+    <text x="215" y="33" font-size="13" fill="#9aa5b4">Comics</text>
+    <text x="275" y="33" font-size="13" fill="#9aa5b4">Magazines</text>
+    <rect x="620" y="14" width="240" height="26" rx="13" fill="#1f2731" stroke="#2c3643"/>
+    <text x="640" y="32" font-size="12" fill="#6b7686">Search series and issues</text>
+
+    <text x="24" y="86" font-size="15" font-weight="700" fill="#e7ebf0">Continue reading</text>
+    <g>
+      <rect x="24" y="98" width="100" height="150" rx="6" fill="#2b4a6b"/>
+      <rect x="24" y="238" width="100" height="4" fill="#2c3643"/><rect x="24" y="238" width="62" height="4" fill="#f0a73a"/>
+      <text x="74" y="180" font-size="30" font-weight="800" fill="#ffffff" opacity="0.85" text-anchor="middle">A</text>
+      <rect x="138" y="98" width="100" height="150" rx="6" fill="#6b2b3d"/>
+      <rect x="138" y="238" width="100" height="4" fill="#2c3643"/><rect x="138" y="238" width="30" height="4" fill="#f0a73a"/>
+      <text x="188" y="180" font-size="30" font-weight="800" fill="#ffffff" opacity="0.85" text-anchor="middle">B</text>
+      <rect x="252" y="98" width="100" height="150" rx="6" fill="#2f5d45"/>
+      <rect x="252" y="238" width="100" height="4" fill="#2c3643"/><rect x="252" y="238" width="80" height="4" fill="#f0a73a"/>
+      <text x="302" y="180" font-size="30" font-weight="800" fill="#ffffff" opacity="0.85" text-anchor="middle">C</text>
+    </g>
+    <text x="400" y="86" font-size="15" font-weight="700" fill="#e7ebf0">Up next</text>
+    <g>
+      <rect x="400" y="98" width="100" height="150" rx="6" fill="#5b4a2a"/>
+      <text x="450" y="180" font-size="30" font-weight="800" fill="#ffffff" opacity="0.85" text-anchor="middle">D</text>
+      <rect x="514" y="98" width="100" height="150" rx="6" fill="#3d3a6b"/>
+      <text x="564" y="180" font-size="30" font-weight="800" fill="#ffffff" opacity="0.85" text-anchor="middle">E</text>
+    </g>
+    <text x="640" y="86" font-size="15" font-weight="700" fill="#e7ebf0">Library</text>
+    <text x="640" y="116" font-size="12" fill="#9aa5b4">Series: 6  ·  Issues: 48</text>
+    <text x="640" y="136" font-size="12" fill="#9aa5b4">Unread: 31</text>
+    <rect x="640" y="150" width="120" height="26" rx="13" fill="#1f2731" stroke="#2c3643"/>
+    <text x="700" y="167" font-size="12" fill="#c9d1db" text-anchor="middle">Sort: A-Z</text>
+
+    <text x="24" y="290" font-size="15" font-weight="700" fill="#e7ebf0">All series</text>
+    <g font-size="12" fill="#c9d1db">
+      <rect x="24" y="302" width="120" height="170" rx="6" fill="#2b4a6b"/><text x="24" y="490">Series One</text>
+      <rect x="164" y="302" width="120" height="170" rx="6" fill="#6b2b3d"/><text x="164" y="490">Series Two</text>
+      <rect x="304" y="302" width="120" height="170" rx="6" fill="#2f5d45"/><text x="304" y="490">Series Three</text>
+      <rect x="444" y="302" width="120" height="170" rx="6" fill="#5b4a2a"/><text x="444" y="490">Series Four</text>
+      <rect x="584" y="302" width="120" height="170" rx="6" fill="#3d3a6b"/><text x="584" y="490">Magazine Five</text>
+      <rect x="724" y="302" width="120" height="170" rx="6" fill="#4a4a4a"/><text x="724" y="490">Magazine Six</text>
+    </g>
+    <g font-size="11" font-weight="700" fill="#0f1319">
+      <rect x="116" y="310" width="22" height="16" rx="8" fill="#f0a73a"/><text x="127" y="322" text-anchor="middle">8</text>
+      <rect x="256" y="310" width="22" height="16" rx="8" fill="#f0a73a"/><text x="267" y="322" text-anchor="middle">3</text>
+      <rect x="396" y="310" width="22" height="16" rx="8" fill="#f0a73a"/><text x="407" y="322" text-anchor="middle">12</text>
+    </g>
+    <text x="24" y="510" font-size="11" fill="#6b7686">Illustration with invented titles. See docs/screenshots for the real interface.</text>
+  </g>
+</svg>

@@ -1,23 +1,35 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*.egg-info/
 .venv/
 venv/
+env/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
 
-# Longbox runtime data (never commit your library state)
-longbox-data/
+# Files Longbox creates while running (never commit your own library state)
+longbox.db
+longbox.db-wal
+longbox.db-shm
 *.db
 *.db-wal
 *.db-shm
 covers/
 config.json
+longbox-data/
+longbox-config/
+.longbox/
+*.log
 
-# OS cruft
+# Local scratch and OS/editor files
+scratch/
+*.bak
 .DS_Store
 Thumbs.db
-
-# Editors
+desktop.ini
 .vscode/
 .idea/
 *.swp

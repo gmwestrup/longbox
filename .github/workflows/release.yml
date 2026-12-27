@@ -1,0 +1,159 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "VERSION"
+      - "docker/longbox.py"
+      - "windows/Longbox.pyw"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+      version: ${{ steps.ver.outputs.version }}
+      created: ${{ steps.exists.outputs.exists == 'false' }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO_NAME: longbox
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Read and check version
+        id: ver
+        run: |
+          set -euo pipefail
+          v_file="$(tr -d '[:space:]' < VERSION)"
+          v_docker="$(sed -n 's/^__version__ *= *"\(.*\)".*/\1/p' docker/longbox.py)"
+          v_win="$(sed -n 's/^__version__ *= *"\(.*\)".*/\1/p' windows/Longbox.pyw)"
+          v_badge="$(sed -n 's/.*img\.shields\.io\/badge\/version-\([0-9][0-9.]*\)-.*/\1/p' README.md | head -n1)"
+          echo "VERSION=$v_file docker=$v_docker windows=$v_win badge=$v_badge"
+          for v in "$v_docker" "$v_win" "$v_badge"; do
+            if [ "$v" != "$v_file" ]; then
+              echo "::error::Version locations disagree. Run tools/bump_version.py to fix them."
+              exit 1
+            fi
+          done
+          if ! printf '%s' "$v_file" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Version '$v_file' is not X.Y.Z"
+            exit 1
+          fi
+          echo "version=$v_file" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v_file" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this version is already released
+        id: exists
+        run: |
+          set -euo pipefail
+          tag="${{ steps.ver.outputs.tag }}"
+          exists=false
+          if gh release view "$tag" >/dev/null 2>&1; then exists=true; fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then exists=true; fi
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          if [ "$exists" = true ]; then
+            echo "Release or tag $tag already exists - nothing to do."
+          fi
+
+      - name: Set up Python
+        if: steps.exists.outputs.exists != 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run smoke test
+        if: steps.exists.outputs.exists != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python tests/test_smoke.py
+
+      - name: Build release notes
+        if: steps.exists.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          v="${{ steps.ver.outputs.version }}"
+          tag="${{ steps.ver.outputs.tag }}"
+          python tools/changelog_section.py "$v" > notes.md
+          {
+            echo
+            echo "## Downloads"
+            echo
+            echo "- \`${REPO_NAME}-${tag}.zip\` - everything (source, Docker and Windows editions)"
+            echo "- \`${REPO_NAME}-docker-${tag}.zip\` - Docker edition files"
+            echo "- \`${REPO_NAME}-windows-${tag}.zip\` - Windows edition files"
+            echo "- \`Longbox-${tag}-windows.exe\` - single-file Windows program (no Python needed; added a few minutes after the release)"
+            echo "- Docker image: \`docker pull ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${REPO_NAME}:${v}\`"
+          } >> notes.md
+          cat notes.md
+
+      - name: Build zips
+        if: steps.exists.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          tag="${{ steps.ver.outputs.tag }}"
+          mkdir -p dist
+          git archive --format=zip --prefix="${REPO_NAME}/" -o "dist/${REPO_NAME}-${tag}.zip" HEAD
+          git archive --format=zip --prefix="${REPO_NAME}/" -o "dist/${REPO_NAME}-docker-${tag}.zip" HEAD \
+            docker README.md LICENSE CHANGELOG.md VERSION requirements.txt requirements-optional.txt
+          git archive --format=zip --prefix="${REPO_NAME}/" -o "dist/${REPO_NAME}-windows-${tag}.zip" HEAD \
+            windows README.md LICENSE CHANGELOG.md VERSION requirements.txt requirements-optional.txt
+          ls -l dist
+
+      - name: Create GitHub release
+        if: steps.exists.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          tag="${{ steps.ver.outputs.tag }}"
+          gh release create "$tag" dist/*.zip \
+            --title "Longbox ${tag}" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
+
+      - name: Start Docker publish for the new tag
+        if: steps.exists.outputs.exists != 'true'
+        run: |
+          gh workflow run docker-publish.yml --ref "${{ steps.ver.outputs.tag }}"
+
+  exe:
+    name: Build Windows exe
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build Longbox.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-optional.txt pyinstaller
+          pyinstaller --onefile --name Longbox windows/Longbox.pyw
+          mv dist/Longbox.exe "dist/Longbox-${{ needs.release.outputs.tag }}-windows.exe"
+          ls -l dist
+
+      - name: Attach exe to the release
+        shell: bash
+        run: |
+          gh release upload "${{ needs.release.outputs.tag }}" "dist/Longbox-${{ needs.release.outputs.tag }}-windows.exe" --clobber

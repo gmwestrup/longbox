@@ -1,23 +1,25 @@
 ---
 name: Bug report
-about: Something in Longbox isn't working right
-title: ""
+about: Something does not work as expected
+title: "[Bug] "
 labels: bug
 ---
 
-**Edition** (Docker or Windows):
+**What happened?**
 
-**What happened:**
+**What did you expect?**
 
-**What you expected:**
+**Steps to reproduce**
+1.
+2.
 
-**Steps to reproduce:**
+**Environment**
+- Longbox version (shown in the start-up banner):
+- Edition: Windows / Docker
+- OS and browser:
+- Python version (Windows edition):
 
-**Logs / console output** (the activity area at the bottom of the
-Comic & Magazine Organizer, or `docker compose logs longbox`):
+**Console or container log**
+<!-- Paste relevant lines. Replace real paths, host names and IP addresses with placeholders. -->
 
-```
-paste here
-```
-
-**Library details** (roughly how many books, any `.cbr`/`.pdf` in the mix):
+Please do not include real library contents, personal paths or screenshots of your library.

@@ -1,0 +1,15 @@
+services:
+  longbox:
+    image: ghcr.io/gmwestrup/longbox:latest
+    # To build the image from this folder instead of pulling it, uncomment:
+    # build: .
+    container_name: longbox
+    ports:
+      - "8767:8767"
+    volumes:
+      # EDIT THIS LINE: your comics and magazines folder -> /library.
+      # Keep ":ro". It makes the library read-only inside the container.
+      - /path/to/library:/library:ro
+      # EDIT THIS LINE: a folder for Longbox's own database and cover cache.
+      - /path/to/longbox-config:/config
+    restart: unless-stopped

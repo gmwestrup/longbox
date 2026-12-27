@@ -1,32 +1,53 @@
 # Changelog
 
-## v2.0
+All notable changes to this project are documented in this file.
 
-- **OPDS 1.2 catalog** at `/opds` — browse and download the library from
-  Mihon/Tachiyomi, KOReader, Panels, Chunky, and other OPDS-aware readers.
-- **Reader: two-page spread mode** — facing pages shown side by side;
-  covers and landscape double-page spreads automatically display alone.
-- **Reader: right-to-left (manga) mode.**
-- Spread/RTL/fit-width settings are now **remembered per series**.
-- **Up Next** shelf on the home screen — finishing an issue surfaces the
-  next unread one in that series.
-- **Missing-issue detection** on each series page (e.g. "Missing issues:
-  #4") to help spot gaps in a run.
-- **Resume** button on series pages jumps straight to the first unread issue.
-- Library **sort** (A–Z / recently added / most unread) and an
-  **unread-only** filter, plus series/issue/finished totals in the header.
-- Covers are now **pre-generated in the background** after every scan,
-  so the grid is instant on first load.
-- **Fix:** the archive page-list cache keyed on file path only, so
-  replacing a file in place (e.g. swapping in a repaired archive) could
-  keep serving stale page data until restart. Now keyed on path + mtime.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.0
+## [Unreleased]
 
-- Initial release: cover-grid library, Comics/Magazines sections,
-  per-series shelves with read/unread state, full page-by-page web
-  reader (keyboard, click zones, touch, fit modes, page slider,
-  preloading), reading progress with a Continue Reading shelf,
-  Recently Added shelf, search, one-click rescan.
-- Windows (`.pyw`, double-click) and Docker editions from one source file.
-- Library mounted/opened read-only; Longbox never modifies source files.
+## [2.0.0] - 2026-12-26
+
+First public release. It includes everything from the earlier prototype.
+
+### Added
+
+- Cover-grid library with Comics and Magazines sections, per-series shelves and
+  read/unread state, search, and one-click rescan.
+- Page-by-page web reader with keyboard, click-zone and swipe controls, a page
+  slider and next-page preloading.
+- Reading progress with a Continue Reading shelf, an Up Next shelf, a Resume
+  button, and mark-series-read/unread.
+- Two-page spread mode (covers and landscape double pages show alone) and
+  right-to-left manga mode, both remembered per series, plus fit-width mode.
+- Missing-issue detection on each series page.
+- Library sort (A-Z, recently added, most unread), an unread-only filter, and
+  library totals.
+- OPDS 1.2 catalog at `/opds` for Mihon/Tachiyomi, KOReader, Panels, Chunky and
+  other OPDS readers.
+- `.cbz` support, plus optional `.cbr` (rarfile and a RAR tool) and `.pdf`
+  (PyMuPDF) support.
+- Background cover generation after every scan.
+- `version` field in `/api/state` and the version in the startup banner.
+- Single-file Windows program `Longbox-vX.Y.Z-windows.exe` (PyInstaller), built
+  and attached to each release automatically.
+- Project tooling: smoke tests, `tools/bump_version.py`,
+  `tools/changelog_section.py`, CI, automatic GitHub releases, and a multi-arch
+  Docker image published to GitHub Container Registry.
+
+### Changed
+
+- Repository layout: the Docker edition lives in `docker/` and the Windows
+  edition in `windows/`. Both use the same source file, kept byte-identical.
+- Example paths and placeholders in the code and docs no longer use real-looking
+  paths.
+
+### Fixed
+
+- The archive page-list cache was keyed on the file path only, so replacing a
+  file in place could keep serving the old page list until restart. It is now
+  keyed on path and modification time.
+
+[Unreleased]: https://github.com/gmwestrup/longbox/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/gmwestrup/longbox/releases/tag/v2.0.0
