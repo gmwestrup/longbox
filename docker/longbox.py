@@ -256,9 +256,21 @@ def derive_meta(stem: str, info: dict) -> dict:
 SCAN = {"running": False, "done": 0, "total": 0, "last": None}
 
 def scan_library():
+    """Walk the library and index it. Never dies silently: a bad file is
+    logged and skipped, and the 'running' flag is always cleared."""
+    try:
+        _scan_library()
+    except Exception as e:                      # keep the UI from sticking on "Scanning"
+        print(f"[longbox] scan failed: {e!r}", flush=True)
+    finally:
+        SCAN["running"] = False
+        SCAN["last"] = time.time()
+    threading.Thread(target=pregen_covers, daemon=True).start()
+
+def _scan_library():
     root = Path(CFG["library"])
     if not root.is_dir():
-        SCAN["running"] = False
+        print(f"[longbox] library folder not found: {root}", flush=True)
         return
     files = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -266,47 +278,53 @@ def scan_library():
         for f in filenames:
             if Path(f).suffix.lower() in BOOK_EXTS:
                 files.append(Path(dirpath) / f)
+    print(f"[longbox] scan: found {len(files)} .cbz/.cbr/.pdf files under {root}", flush=True)
     SCAN.update(done=0, total=len(files))
     con = db()
     known = {r["path"]: r for r in con.execute(
         "SELECT id, path, size, mtime FROM books")}
     seen = set()
-    now = time.time()
+    skipped = 0
     for i, p in enumerate(files):
         sp = str(p)
         seen.add(sp)
-        st = p.stat()
-        old = known.get(sp)
-        if old and old["size"] == st.st_size and abs(old["mtime"] - st.st_mtime) < 1:
-            SCAN["done"] = i + 1
-            continue                                   # unchanged
-        rel = p.relative_to(root)
-        parts = rel.parts
-        section = parts[0] if len(parts) >= 3 and parts[0].lower() in ("comics", "magazines") \
-                  else ("Comics" if len(parts) >= 2 else "Library")
-        series = parts[-2] if len(parts) >= 2 else p.stem
-        if series.lower() in ("comics", "magazines"):
-            series = p.stem
-        info = read_comicinfo_light(sp)
-        meta = derive_meta(p.stem, info)
         try:
-            pages = len(page_list(sp))
-        except Exception:
-            pages = 0
-        title = info.get("title") or p.stem
-        if old:
-            con.execute("""UPDATE books SET section=?,series=?,title=?,number=?,
-                sort_key=?,year=?,month=?,pages=?,size=?,mtime=? WHERE id=?""",
-                (section, series, title, meta["number"], meta["sort_key"],
-                 meta["year"], meta["month"], pages, st.st_size, st.st_mtime,
-                 old["id"]))
-            (COVER_DIR / f"{old['id']}.jpg").unlink(missing_ok=True)
-        else:
-            con.execute("""INSERT INTO books(path,section,series,title,number,
-                sort_key,year,month,pages,size,mtime,added)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (sp, section, series, title, meta["number"], meta["sort_key"],
-                 meta["year"], meta["month"], pages, st.st_size, st.st_mtime, now))
+            st = p.stat()
+            old = known.get(sp)
+            if old and old["size"] == st.st_size and abs(old["mtime"] - st.st_mtime) < 1:
+                SCAN["done"] = i + 1
+                continue                                   # unchanged
+            rel = p.relative_to(root)
+            parts = rel.parts
+            section = parts[0] if len(parts) >= 3 and parts[0].lower() in ("comics", "magazines") \
+                      else ("Comics" if len(parts) >= 2 else "Library")
+            series = parts[-2] if len(parts) >= 2 else p.stem
+            if series.lower() in ("comics", "magazines"):
+                series = p.stem
+            info = read_comicinfo_light(sp)
+            meta = derive_meta(p.stem, info)
+            try:
+                pages = len(page_list(sp))
+            except Exception:
+                pages = 0
+            title = info.get("title") or p.stem
+            if old:
+                con.execute("""UPDATE books SET section=?,series=?,title=?,number=?,
+                    sort_key=?,year=?,month=?,pages=?,size=?,mtime=? WHERE id=?""",
+                    (section, series, title, meta["number"], meta["sort_key"],
+                     meta["year"], meta["month"], pages, st.st_size, st.st_mtime,
+                     old["id"]))
+                (COVER_DIR / f"{old['id']}.jpg").unlink(missing_ok=True)
+            else:
+                con.execute("""INSERT INTO books(path,section,series,title,number,
+                    sort_key,year,month,pages,size,mtime,added)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (sp, section, series, title, meta["number"], meta["sort_key"],
+                     meta["year"], meta["month"], pages, st.st_size, st.st_mtime,
+                     time.time()))
+        except Exception as e:
+            skipped += 1
+            print(f"[longbox] skipped {sp}: {e!r}", flush=True)
         SCAN["done"] = i + 1
         if i % 50 == 0:
             con.commit()
@@ -315,10 +333,11 @@ def scan_library():
     for gid in gone:
         con.execute("DELETE FROM books WHERE id=?", (gid,))
         (COVER_DIR / f"{gid}.jpg").unlink(missing_ok=True)
-    con.commit(); con.close()
-    SCAN["running"] = False
-    SCAN["last"] = now
-    threading.Thread(target=pregen_covers, daemon=True).start()
+    con.commit()
+    total = con.execute("SELECT COUNT(*) FROM books").fetchone()[0]
+    con.close()
+    print(f"[longbox] scan done: {total} books in database, {skipped} files skipped, "
+          f"{len(gone)} removed", flush=True)
 
 COVERGEN = {"running": False}
 def pregen_covers():
@@ -1025,7 +1044,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.style.display='block';
   clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms);}
-async function api(u,b){const r=await fetch(u,b?{method:'POST',
+async function api(u,b){const r=await fetch(u,b!==undefined?{method:'POST',
   headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){toast(d.error||'Request failed');throw new Error(d.error);}return d;}
@@ -1174,7 +1193,7 @@ window.addEventListener('hashchange',route);
 $('q').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&$('q').value.trim())
     location.hash='#/search/'+encodeURIComponent($('q').value.trim());});
-$('rescan').onclick=async ()=>{await api('/api/rescan');toast('Rescanning…');pollScan();};
+$('rescan').onclick=async ()=>{await api('/api/rescan',{});toast('Rescanning…');pollScan();};
 
 async function pollScan(){
   const s=await api('/api/state');

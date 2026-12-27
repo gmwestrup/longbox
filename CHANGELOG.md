@@ -50,6 +50,11 @@ First public release. It includes everything from the earlier prototype.
 
 ### Fixed
 
+- The Rescan button failed with "Request failed" because the page sent a GET to a
+  POST-only endpoint.
+- A failure while scanning could stop the scan silently and leave the screen on
+  "Scanning". Bad files are now skipped, the scan always finishes, and the log
+  reports how many files were found and indexed.
 - The archive page-list cache was keyed on the file path only, so replacing a
   file in place could keep serving the old page list until restart. It is now
   keyed on path and modification time.

@@ -169,6 +169,44 @@ def main():
     check(b'placeholder="C:\\\\path\\\\to\\\\library"' in r.data,
           "setup screen shows the generic library placeholder")
 
+    print("library scan")
+    scan_root = Path(SCRATCH) / "scanlib"
+    (scan_root / "Comics" / "Saga").mkdir(parents=True)
+    (scan_root / "Magazines" / "WIRED").mkdir(parents=True)
+    (scan_root / "Comics" / "@eaDir").mkdir()
+    make_cbz(scan_root / "Comics" / "Saga" / "Saga #001 (2012).cbz", ["1.png"])
+    make_cbz(scan_root / "Comics" / "Saga" / "Saga #002 (2012).cbz", ["1.png"])
+    make_cbz(scan_root / "Magazines" / "WIRED" / "WIRED 2024-01.cbz", ["1.png"])
+    make_cbz(scan_root / "Comics" / "@eaDir" / "Hidden #001.cbz", ["1.png"])
+    (scan_root / "Comics" / "Saga" / "Broken #003.cbz").write_bytes(b"not a zip")
+    (scan_root / "Comics" / "Saga" / "notes.txt").write_text("not a book")
+    lb.CFG["library"] = str(scan_root)
+    lb.SCAN["running"] = True
+    lb.scan_library()
+    con = lb.db()
+    rows = {(r["section"], r["series"]): r["n"] for r in con.execute(
+        "SELECT section, series, COUNT(*) n FROM books GROUP BY section, series")}
+    con.close()
+    check(rows.get(("Comics", "Saga")) == 3, "comics are indexed (2 good + 1 corrupt archive, 0 pages)")
+    check(rows.get(("Magazines", "WIRED")) == 1, "magazines are indexed in their own section")
+    check(not any(k[1] == "Hidden" for k in rows), "@eaDir style system folders are skipped")
+    check(lb.SCAN["running"] is False, "scan always clears the 'running' flag")
+    check(client.get("/api/state").get_json()["books"] == 4, "state reports the 4 indexed books")
+    lb.SCAN["running"] = True
+    lb.scan_library()
+    check(client.get("/api/state").get_json()["books"] == 4, "a second scan keeps the same 4 books")
+    check(client.get("/api/rescan").status_code == 405, "/api/rescan is POST-only")
+    r = client.post("/api/rescan", json={})
+    check(r.status_code == 200 and r.get_json()["ok"] is True, "POST /api/rescan works")
+    page = client.get("/").data.decode("utf-8")
+    check("api('/api/rescan',{})" in page and "b!==undefined?{method:'POST'" in page,
+          "the Rescan button sends a POST (a GET would fail with 'request failed')")
+    import time as _t
+    for _ in range(50):
+        if not lb.SCAN["running"]:
+            break
+        _t.sleep(0.1)
+
     print("logo, icon and color picker")
     r = client.get("/favicon.svg")
     check(r.status_code == 200 and r.mimetype == "image/svg+xml" and b"<svg" in r.data,
