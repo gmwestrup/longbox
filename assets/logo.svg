@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 132" width="520" height="132" role="img" aria-labelledby="t">
+  <title id="t">Longbox</title>
+  <rect width="520" height="132" rx="24" fill="#14181F"/>
+  <g transform="translate(14 14) scale(0.8125)"><rect width="128" height="128" rx="26" fill="#14181F"/><g transform="rotate(-8 40 70)"><rect x="24" y="22" width="20" height="60" rx="3" fill="#00A6D6"/><rect x="24" y="34" width="20" height="6" fill="#fff" opacity=".85"/></g><g transform="rotate(-2 64 70)"><rect x="52" y="16" width="20" height="66" rx="3" fill="#E0218A"/><rect x="52" y="30" width="20" height="6" fill="#fff" opacity=".85"/></g><g transform="rotate(7 88 70)"><rect x="80" y="24" width="20" height="58" rx="3" fill="#F5C518"/><rect x="80" y="36" width="20" height="6" fill="#14181F" opacity=".8"/></g><rect x="16" y="68" width="96" height="44" rx="7" fill="#FAFAF7"/><rect x="16" y="68" width="96" height="6" fill="#14181F" opacity=".12"/><rect x="44" y="80" width="40" height="9" rx="4.5" fill="#14181F"/></g>
+  <g font-family="'Archivo Black','Arial Black',Impact,'Helvetica Neue',Arial,sans-serif" font-size="64" font-weight="900" letter-spacing="1" transform="translate(134 88) skewX(-6)">
+    <text x="4" y="4" fill="#E0218A">LONGBOX</text>
+    <text x="2" y="2" fill="#00A6D6">LONGBOX</text>
+    <text x="0" y="0" fill="#FFFFFF">LONGBOX</text>
+  </g>
+</svg>

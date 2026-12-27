@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Longbox logo" width="420">
+</p>
+
 # Longbox
 
 [![CI](https://github.com/gmwestrup/longbox/actions/workflows/ci.yml/badge.svg)](https://github.com/gmwestrup/longbox/actions/workflows/ci.yml)
@@ -50,6 +54,7 @@ Real screenshots, made from a generated test library:
 - **Missing-issue detection** on each series page.
 - **OPDS 1.2 catalog** at `/opds` for Mihon/Tachiyomi, KOReader, Panels, Chunky and similar apps.
 - `.cbz` out of the box; optional `.cbr` and `.pdf`.
+- **Color picker.** The Colors button in the header changes the accent and title colors (five presets or any custom color). The choice is saved in your browser only, and the tab icon and logo follow it.
 - One Python file. SQLite database. No accounts, no external services.
 
 ## Your library layout

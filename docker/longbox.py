@@ -373,9 +373,31 @@ def all_progress(con):
                            "updated": r["updated"]}
             for r in con.execute("SELECT * FROM progress")}
 
+# App icon / logo mark. {A}, {B}, {C} are the three theme colors (accent and
+# the two title-shadow colors); the browser re-colors it when the user picks
+# new colors. Defaults match the stock theme.
+ICON_TMPL = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
+    '<rect width="128" height="128" rx="26" fill="#14181F"/>'
+    '<g transform="rotate(-8 40 70)"><rect x="24" y="22" width="20" height="60" rx="3" fill="{B}"/>'
+    '<rect x="24" y="34" width="20" height="6" fill="#fff" opacity=".85"/></g>'
+    '<g transform="rotate(-2 64 70)"><rect x="52" y="16" width="20" height="66" rx="3" fill="{C}"/>'
+    '<rect x="52" y="30" width="20" height="6" fill="#fff" opacity=".85"/></g>'
+    '<g transform="rotate(7 88 70)"><rect x="80" y="24" width="20" height="58" rx="3" fill="{A}"/>'
+    '<rect x="80" y="36" width="20" height="6" fill="#14181F" opacity=".8"/></g>'
+    '<rect x="16" y="68" width="96" height="44" rx="7" fill="#FAFAF7"/>'
+    '<rect x="16" y="68" width="96" height="6" fill="#14181F" opacity=".12"/>'
+    '<rect x="44" y="80" width="40" height="9" rx="4.5" fill="#14181F"/></svg>')
+ICON_SVG = ICON_TMPL.replace("{A}", "#F5C518").replace("{B}", "#00A6D6").replace("{C}", "#E0218A")
+
 @app.get("/")
 def index():
-    return Response(HTML, mimetype="text/html")
+    page = HTML.replace("__ICON_TMPL__", json.dumps(ICON_TMPL))
+    return Response(page, mimetype="text/html")
+
+@app.get("/favicon.svg")
+def favicon():
+    return Response(ICON_SVG, mimetype="image/svg+xml")
 
 @app.get("/api/state")
 def api_state():
@@ -729,11 +751,13 @@ HTML = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Longbox</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#14181F; --paper:#FAFAF7; --card:#FFF;
   --cyan:#00A6D6; --magenta:#E0218A; --yellow:#F5C518;
+  --on-accent:#14181F;
   --grey:#6B7280; --line:#D8D6CF; --ok:#188A4C; --bad:#C21807;
   --shadow:4px 4px 0 var(--ink);
 }
@@ -757,7 +781,7 @@ h1{margin:0;font-family:"Archivo Black",sans-serif;font-size:clamp(20px,2.6vw,30
 .hbtn{border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;
   font:700 12px "Barlow Condensed";letter-spacing:1.6px;text-transform:uppercase;
   padding:8px 14px}
-.hbtn:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.hbtn:hover{background:var(--yellow);color:var(--on-accent);border-color:var(--yellow)}
 #scanchip{font:700 11px "Barlow Condensed";letter-spacing:1.4px;color:var(--yellow);
   text-transform:uppercase;display:none}
 
@@ -771,7 +795,7 @@ h2::after{content:"";flex:1;border-top:2px solid var(--ink)}
 .sect button{border:2px solid var(--ink);background:#EFEDE6;padding:7px 16px;
   cursor:pointer;font:600 13px "Barlow Condensed";letter-spacing:1.4px;
   text-transform:uppercase}
-.sect button.on{background:var(--yellow);font-weight:700}
+.sect button.on{background:var(--yellow);color:var(--on-accent);font-weight:700}
 
 /* cover grids */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px}
@@ -787,7 +811,7 @@ h2::after{content:"";flex:1;border-top:2px solid var(--ink)}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bk .sub{font:600 11px "Barlow Condensed";letter-spacing:1.2px;color:var(--grey);
   text-transform:uppercase;margin-top:2px}
-.chip{position:absolute;top:-8px;right:-8px;background:var(--yellow);
+.chip{position:absolute;top:-8px;right:-8px;background:var(--yellow);color:var(--on-accent);
   border:2px solid var(--ink);font:700 11px "Barlow Condensed";letter-spacing:.5px;
   padding:2px 8px;z-index:2}
 .done{position:absolute;top:-8px;right:-8px;background:var(--ok);color:#fff;
@@ -803,7 +827,7 @@ h2::after{content:"";flex:1;border-top:2px solid var(--ink)}
 .shead h2::after{display:none}
 .smeta{font:600 13px "Barlow Condensed";letter-spacing:1.6px;text-transform:uppercase;
   color:var(--grey);margin-bottom:14px}
-.btn{border:2px solid var(--ink);background:var(--yellow);color:var(--ink);
+.btn{border:2px solid var(--ink);background:var(--yellow);color:var(--on-accent);
   font:700 13px "Barlow Condensed";letter-spacing:1.6px;text-transform:uppercase;
   padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);margin-right:10px}
 .btn.ghost{background:#fff}
@@ -837,7 +861,7 @@ h2::after{content:"";flex:1;border-top:2px solid var(--ink)}
 .browse{border:2px solid var(--ink);border-left:none;background:#fff;padding:0 16px;
   font:700 13px "Barlow Condensed";letter-spacing:1px;cursor:pointer;
   text-transform:uppercase;margin:8px 0 14px}
-.browse:hover{background:var(--yellow)}
+.browse:hover{background:var(--yellow);color:var(--on-accent)}
 
 /* ---------------- reader ---------------- */
 #reader{position:fixed;inset:0;background:#0B0D10;display:none;z-index:100;
@@ -863,8 +887,8 @@ h2::after{content:"";flex:1;border-top:2px solid var(--ink)}
 .rbtn{border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;
   font:700 12px "Barlow Condensed";letter-spacing:1.4px;text-transform:uppercase;
   padding:6px 12px;white-space:nowrap}
-.rbtn:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
-.rbtn.on{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.rbtn:hover{background:var(--yellow);color:var(--on-accent);border-color:var(--yellow)}
+.rbtn.on{background:var(--yellow);color:var(--on-accent);border-color:var(--yellow)}
 #rcount{font:700 13px "Barlow Condensed";letter-spacing:1.4px;white-space:nowrap}
 #rslider{flex:1;accent-color:var(--yellow)}
 .zone{position:absolute;top:0;bottom:0;width:30%;z-index:3;cursor:pointer}
@@ -896,15 +920,67 @@ h2::after{content:"";flex:1;border-top:2px solid var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
   .shelf{grid-auto-columns:118px}}
+
+/* logo + color picker */
+.logo{width:38px;height:38px;display:block;cursor:pointer;flex:none}
+#colorpop{display:none;position:absolute;right:24px;top:100%;margin-top:6px;z-index:40;
+  background:var(--card);color:var(--ink);border:2px solid var(--ink);box-shadow:var(--shadow);
+  padding:14px 16px;width:min(300px,calc(100vw - 32px))}
+#colorpop.open{display:block}
+#colorpop h3{margin:0 0 8px;font:700 13px "Barlow Condensed";letter-spacing:1.8px;text-transform:uppercase}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.preset{border:2px solid var(--ink);padding:0;width:44px;height:26px;cursor:pointer;
+  display:flex;overflow:hidden;background:none}
+.preset i{flex:1}
+.crow{display:flex;align-items:center;justify-content:space-between;margin:8px 0;
+  font:600 14px "Barlow"}
+.crow input[type=color]{width:54px;height:30px;padding:0;border:2px solid var(--ink);
+  background:none;cursor:pointer}
+#colorreset{margin-top:6px}
 </style>
+<script>
+const ICON_TMPL=__ICON_TMPL__;
+const THEME_DEF={a:'#F5C518',b:'#00A6D6',c:'#E0218A'};
+const HEXRE=/^#[0-9a-fA-F]{6}$/;
+function themeLoad(){
+  let t=Object.assign({},THEME_DEF);
+  try{const o=JSON.parse(localStorage.getItem('longboxTheme')||'{}');
+    for(const k of ['a','b','c']) if(HEXRE.test(o[k]||'')) t[k]=o[k];}catch(e){}
+  return t;}
+function themeSave(t){try{localStorage.setItem('longboxTheme',JSON.stringify(t));}catch(e){}}
+function themeLum(hex){
+  const f=i=>{const v=parseInt(hex.substr(i,2),16)/255;
+    return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+  return .2126*f(1)+.7152*f(3)+.0722*f(5);}
+function themeApply(t){
+  const r=document.documentElement.style;
+  r.setProperty('--yellow',t.a); r.setProperty('--cyan',t.b); r.setProperty('--magenta',t.c);
+  r.setProperty('--on-accent',themeLum(t.a)>.35?'#14181F':'#FFFFFF');
+  const url='data:image/svg+xml,'+encodeURIComponent(
+    ICON_TMPL.replace('{A}',t.a).replace('{B}',t.b).replace('{C}',t.c));
+  const fav=document.getElementById('favicon'); if(fav) fav.href=url;
+  const lg=document.getElementById('logo'); if(lg) lg.src=url;}
+let THEME=themeLoad();
+themeApply(THEME);
+</script>
 </head>
 <body>
 <header>
+  <img class="logo" id="logo" src="/favicon.svg" alt="" onclick="location.hash='#/'">
   <h1 onclick="location.hash='#/'">Longbox</h1>
   <span id="scanchip">Scanning…</span>
   <div class="hsearch">
     <input type="search" id="q" placeholder="Search series or issue…">
+    <button class="hbtn" id="colorbtn" aria-haspopup="true">Colors</button>
     <button class="hbtn" id="rescan">Rescan</button>
+  </div>
+  <div id="colorpop" role="dialog" aria-label="Choose colors">
+    <h3>Theme</h3>
+    <div class="presets" id="presets"></div>
+    <div class="crow"><label for="ca">Accent</label><input type="color" id="ca"></div>
+    <div class="crow"><label for="cb">Title shadow 1</label><input type="color" id="cb"></div>
+    <div class="crow"><label for="cc">Title shadow 2</label><input type="color" id="cc"></div>
+    <button class="btn" id="colorreset">Reset</button>
   </div>
 </header>
 <main id="app"></main>
@@ -1221,6 +1297,24 @@ $('rscroll').addEventListener('touchend',e=>{
   if(Math.abs(dx)>60){const fwdSwipe=dx<0;
     (fwdSwipe!==!!R.set.rtl?nextPage:prevPage)();}
   touchX=null;},{passive:true});
+
+// ---- color picker (saved in this browser only) ----
+const PRESETS=[['Classic','#F5C518','#00A6D6','#E0218A'],['Ocean','#38BDF8','#1D4ED8','#14B8A6'],
+  ['Sunset','#FB923C','#E11D48','#7C3AED'],['Mint','#34D399','#0EA5E9','#84CC16'],
+  ['Mono','#E5E7EB','#6B7280','#374151']];
+function themeSync(){$('ca').value=THEME.a;$('cb').value=THEME.b;$('cc').value=THEME.c;}
+function themeSet(t){THEME=t;themeApply(t);themeSave(t);themeSync();}
+$('presets').innerHTML=PRESETS.map((p,i)=>
+  `<button class="preset" data-i="${i}" title="${p[0]}"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i></button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('.preset');if(!b)return;
+  const p=PRESETS[+b.dataset.i];themeSet({a:p[1],b:p[2],c:p[3]});};
+for(const [id,k] of [['ca','a'],['cb','b'],['cc','c']])
+  $(id).oninput=e=>themeSet(Object.assign({},THEME,{[k]:e.target.value}));
+$('colorreset').onclick=()=>themeSet(Object.assign({},THEME_DEF));
+$('colorbtn').onclick=e=>{e.stopPropagation();$('colorpop').classList.toggle('open');};
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#colorpop'))$('colorpop').classList.remove('open');});
+themeSync();
 
 pollScan();
 </script>

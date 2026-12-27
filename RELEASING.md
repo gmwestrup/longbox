@@ -51,7 +51,7 @@ A failed Release run publishes nothing, so it is safe to fix and try again.
 1. Open the failed run in the **Actions** tab and read the red step. Typical causes: the version spots disagree (re-run `bump_version.py`), the changelog section is missing, or a test failed.
 2. Fix the problem and commit and push to `main`. If the version file was part of the push, the Release workflow starts again by itself.
 3. If nothing needed fixing (a temporary GitHub problem), open the run and click **Re-run all jobs**, or go to **Actions → Release → Run workflow**.
-4. If the release exists but the `.exe` is missing, open the **Build Windows exe** job in the Release run and read the error. The exe cannot be re-run on its own once the release exists: fix the problem and release the next version, or build it by hand with `pip install -r requirements.txt pyinstaller` then `pyinstaller --onefile --name Longbox windows/Longbox.pyw` and attach it on the release page.
+4. If the release exists but the `.exe` is missing, open the **Build Windows exe** job in the Release run and read the error. The exe cannot be re-run on its own once the release exists: fix the problem and release the next version, or build it by hand with `pip install -r requirements.txt pyinstaller` then `pyinstaller --onefile --name Longbox --icon windows/longbox.ico windows/Longbox.pyw` and attach it on the release page.
 5. If the release exists but the Docker image is missing, go to **Actions → Docker publish → Run workflow** and choose the tag `vX.Y.Z` as the branch/tag.
 6. "Resource not accessible by integration" means step 2 of the one-time setup was not done.
 

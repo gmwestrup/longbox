@@ -169,6 +169,25 @@ def main():
     check(b'placeholder="C:\\\\path\\\\to\\\\library"' in r.data,
           "setup screen shows the generic library placeholder")
 
+    print("logo, icon and color picker")
+    r = client.get("/favicon.svg")
+    check(r.status_code == 200 and r.mimetype == "image/svg+xml" and b"<svg" in r.data,
+          "/favicon.svg serves the app icon")
+    page = client.get("/").data.decode("utf-8")
+    check("__ICON_TMPL__" not in page, "icon template placeholder is filled in the page")
+    check('id="colorbtn"' in page and 'id="colorpop"' in page and "themeApply" in page,
+          "color picker is present in the page")
+    check("{A}" in lb.ICON_TMPL and "{A}" not in lb.ICON_SVG, "icon template is colorable")
+    for f in ("assets/logo.svg", "assets/icon.svg", "assets/ui-mock.svg", "assets/workflow.svg"):
+        text = (ROOT / f).read_text(encoding="utf-8")
+        import xml.dom.minidom
+        xml.dom.minidom.parseString(text)
+        check("href=" not in text.replace("xmlns", ""), f + " is valid XML with no external references")
+    check((ROOT / "windows" / "longbox.ico").read_bytes()[:4] == b"\x00\x00\x01\x00",
+          "windows/longbox.ico is a real .ico file")
+    check("assets/logo.svg" in (ROOT / "README.md").read_text(encoding="utf-8"),
+          "README shows the logo")
+
     print("source hygiene")
     for p in (DOCKER_SRC, ROOT / "README.md", ROOT / "docker" / "docker-compose.yml"):
         text = p.read_text(encoding="utf-8")

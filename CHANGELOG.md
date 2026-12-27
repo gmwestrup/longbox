@@ -30,6 +30,11 @@ First public release. It includes everything from the earlier prototype.
   (PyMuPDF) support.
 - Background cover generation after every scan.
 - `version` field in `/api/state` and the version in the startup banner.
+- Color picker (Colors button in the header): five presets plus custom accent and
+  title-shadow colors, remembered per browser, with automatic dark/light text on
+  the accent color.
+- Logo and app icon: `assets/logo.svg`, `assets/icon.svg`, a browser tab icon at
+  `/favicon.svg`, and `windows/longbox.ico` for the Windows program.
 - Single-file Windows program `Longbox-vX.Y.Z-windows.exe` (PyInstaller), built
   and attached to each release automatically.
 - Project tooling: smoke tests, `tools/bump_version.py`,

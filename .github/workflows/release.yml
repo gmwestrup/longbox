@@ -149,7 +149,7 @@ jobs:
           set -euo pipefail
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-optional.txt pyinstaller
-          pyinstaller --onefile --name Longbox windows/Longbox.pyw
+          pyinstaller --onefile --name Longbox --icon windows/longbox.ico windows/Longbox.pyw
           mv dist/Longbox.exe "dist/Longbox-${{ needs.release.outputs.tag }}-windows.exe"
           ls -l dist
 
