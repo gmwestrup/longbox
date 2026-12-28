@@ -25,7 +25,7 @@ Version rules: `X.Y.Z` — raise Z for fixes, Y for new features, X for breaking
 ## What the workflows check and do
 
 **CI** (`ci.yml`, on every push to `main` and every pull request):
-- byte-compiles the code and runs `tests/test_smoke.py` on Python 3.9 and 3.12
+- byte-compiles the code and runs `tests/test_smoke.py` on Python 3.10 and 3.12
 - validates every workflow file as YAML
 - checks that `VERSION`, both editions and the README badge all show the same version
 - checks `CHANGELOG.md` has a section for that version

@@ -9,7 +9,7 @@ These are not up for negotiation. A pull request that breaks one will be closed.
 1. **The library is read-only.** Longbox never renames, edits, moves or deletes the user's comic and magazine files. All writes go to the data folder (`longbox.db`, `covers/`, `config.json`).
 2. **One source file, two editions.** `docker/longbox.py` and `windows/Longbox.pyw` must stay **byte-identical**. Edit `docker/longbox.py`, then copy it over `windows/Longbox.pyw`. The tests check this.
 3. **The server makes no outbound network calls.** No telemetry, update checks or cloud lookups.
-4. **Python 3.9 compatible.** CI runs 3.9 and 3.12.
+4. **Python 3.9 syntax.** CI runs 3.10 and 3.12.
 5. **Required dependencies stay at Flask and Pillow.** Anything else must be optional and the app must start without it.
 6. **No login system is added casually.** Longbox is single-user and meant for a trusted network. Authentication proposals need an issue and discussion first.
 7. **No personal data in the repository.** No real paths, hostnames, IP addresses, names, e-mails or library contents in code, docs, tests, screenshots or issues.

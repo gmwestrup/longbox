@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- CI now tests on Python 3.10 and 3.12 (was 3.9 and 3.12).
+
 ## [2.0.0] - 2026-12-26
 
 First public release. It includes everything from the earlier prototype.
